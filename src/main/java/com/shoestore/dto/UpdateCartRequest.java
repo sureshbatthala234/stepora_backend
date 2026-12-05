@@ -1,0 +1,25 @@
+package com.shoestore.dto;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
+public class UpdateCartRequest {
+    @NotNull(message = "Cart item ID is required")
+    private Integer cartItemId;
+
+    @NotNull(message = "Quantity is required")
+    @Min(value = 1, message = "Quantity must be at least 1")
+    private Integer quantity;
+
+    public UpdateCartRequest() {}
+
+    public UpdateCartRequest(Integer cartItemId, Integer quantity) {
+        this.cartItemId = cartItemId;
+        this.quantity = quantity;
+    }
+
+    public Integer getCartItemId() { return cartItemId; }
+    public void setCartItemId(Integer cartItemId) { this.cartItemId = cartItemId; }
+    public Integer getQuantity() { return quantity; }
+    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+}
