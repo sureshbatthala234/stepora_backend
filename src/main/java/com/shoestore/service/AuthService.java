@@ -51,6 +51,12 @@ public class AuthService {
     @Value("${app.jwt.expiry-minutes:120}")
     private long expiryMinutes;
 
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
+
+    @Value("${app.cookie.same-site:Lax}")
+    private String cookieSameSite;
+
     private final SecureRandom secureRandom = new SecureRandom();
     private final Map<String, ResetCodeEntry> resetCodes = new ConcurrentHashMap<>();
 
@@ -218,10 +224,10 @@ public class AuthService {
 
         ResponseCookie cookie = ResponseCookie.from("jwt", "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(0)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
@@ -239,10 +245,10 @@ public class AuthService {
 
         ResponseCookie cookie = ResponseCookie.from("jwt", token)
                 .httpOnly(true)
-                .secure(false) // localhost dev
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(expiryMinutes * 60)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
