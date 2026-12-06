@@ -136,60 +136,6 @@ public class AuthService {
         return createSessionAndSendCookie(user, response);
     }
 
-    @Transactional(readOnly = true)
-    public ForgotPasswordResponse initiatePasswordReset(String rawEmail, Role expectedRole) {
-        String email = rawEmail.trim().toLowerCase();
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("No account found with email: " + email));
-
-        if (user.getRole() != expectedRole) {
-            throw new ForbiddenException("This email belongs to a " + user.getRole().name()
-                    + " account. Please use the appropriate portal to reset your password.");
-        }
-
-        String code = String.format("%06d", secureRandom.nextInt(1_000_000));
-        String key = expectedRole.name() + ":" + email;
-        resetCodes.put(key, new ResetCodeEntry(code, LocalDateTime.now().plusMinutes(15)));
-        log.info("Generated password reset code for {} ({}): {}", email, expectedRole, code);
-
-        return new ForgotPasswordResponse(
-                true,
-                "Password reset code generated for " + email + " (valid for 15 minutes).",
-                code
-        );
-    }
-
-    @Transactional
-    public ApiResponse resetPassword(ResetPasswordRequest request, Role expectedRole) {
-        String email = request.getEmail().trim().toLowerCase();
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("No account found with email: " + email));
-
-        if (user.getRole() != expectedRole) {
-            throw new ForbiddenException("This email belongs to a " + user.getRole().name()
-                    + " account. Please use the appropriate portal to reset your password.");
-        }
-
-        String key = expectedRole.name() + ":" + email;
-        ResetCodeEntry entry = resetCodes.get(key);
-        if (entry == null || LocalDateTime.now().isAfter(entry.expiresAt())) {
-            resetCodes.remove(key);
-            throw new BadRequestException("Reset code is invalid or expired. Please request a new one.");
-        }
-
-        if (!entry.code().equals(request.getResetCode().trim())) {
-            throw new BadRequestException("Incorrect reset code. Please check and try again.");
-        }
-
-        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
-        userRepository.save(user);
-        jwtTokenRepository.deleteByUser(user);
-        resetCodes.remove(key);
-        log.info("Password reset successfully for {} ({})", email, expectedRole);
-
-        return new ApiResponse(true, "Password reset successfully. You can now sign in with your new password.");
-    }
-
     @Transactional
     public ApiResponse changePassword(User user, ChangePasswordRequest request) {
         if (user == null) {

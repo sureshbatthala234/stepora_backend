@@ -4,6 +4,7 @@ import com.shoestore.dto.*;
 import com.shoestore.entity.Role;
 import com.shoestore.entity.User;
 import com.shoestore.service.AuthService;
+import com.shoestore.service.PasswordResetService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -18,9 +19,11 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, PasswordResetService passwordResetService) {
         this.authService = authService;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/register")
@@ -54,25 +57,49 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public ResponseEntity<ForgotPasswordResponse> forgotCustomerPassword(
             @Valid @RequestBody ForgotPasswordRequest request) {
-        return ResponseEntity.ok(authService.initiatePasswordReset(request.getEmail(), Role.CUSTOMER));
+        return ResponseEntity.ok(passwordResetService.sendOtp(request.getEmail(), Role.CUSTOMER, false));
+    }
+
+    @PostMapping("/resend-otp")
+    public ResponseEntity<ForgotPasswordResponse> resendCustomerOtp(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+        return ResponseEntity.ok(passwordResetService.sendOtp(request.getEmail(), Role.CUSTOMER, true));
+    }
+
+    @PostMapping("/verify-otp")
+    public ResponseEntity<VerifyOtpResponse> verifyCustomerOtp(
+            @Valid @RequestBody VerifyOtpRequest request) {
+        return ResponseEntity.ok(passwordResetService.verifyOtp(request.getEmail(), request.getOtp(), Role.CUSTOMER));
     }
 
     @PostMapping("/reset-password")
     public ResponseEntity<ApiResponse> resetCustomerPassword(
             @Valid @RequestBody ResetPasswordRequest request) {
-        return ResponseEntity.ok(authService.resetPassword(request, Role.CUSTOMER));
+        return ResponseEntity.ok(passwordResetService.resetPassword(request, Role.CUSTOMER));
     }
 
     @PostMapping("/admin/forgot-password")
     public ResponseEntity<ForgotPasswordResponse> forgotAdminPassword(
             @Valid @RequestBody ForgotPasswordRequest request) {
-        return ResponseEntity.ok(authService.initiatePasswordReset(request.getEmail(), Role.ADMIN));
+        return ResponseEntity.ok(passwordResetService.sendOtp(request.getEmail(), Role.ADMIN, false));
+    }
+
+    @PostMapping("/admin/resend-otp")
+    public ResponseEntity<ForgotPasswordResponse> resendAdminOtp(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+        return ResponseEntity.ok(passwordResetService.sendOtp(request.getEmail(), Role.ADMIN, true));
+    }
+
+    @PostMapping("/admin/verify-otp")
+    public ResponseEntity<VerifyOtpResponse> verifyAdminOtp(
+            @Valid @RequestBody VerifyOtpRequest request) {
+        return ResponseEntity.ok(passwordResetService.verifyOtp(request.getEmail(), request.getOtp(), Role.ADMIN));
     }
 
     @PostMapping("/admin/reset-password")
     public ResponseEntity<ApiResponse> resetAdminPassword(
             @Valid @RequestBody ResetPasswordRequest request) {
-        return ResponseEntity.ok(authService.resetPassword(request, Role.ADMIN));
+        return ResponseEntity.ok(passwordResetService.resetPassword(request, Role.ADMIN));
     }
 
     @GetMapping("/me")

@@ -67,10 +67,14 @@ public class SecurityConfig {
                     "/api/auth/register",
                     "/api/auth/login",
                     "/api/auth/forgot-password",
+                    "/api/auth/verify-otp",
+                    "/api/auth/resend-otp",
                     "/api/auth/reset-password",
                     "/api/auth/admin/register",
                     "/api/auth/admin/login",
                     "/api/auth/admin/forgot-password",
+                    "/api/auth/admin/verify-otp",
+                    "/api/auth/admin/resend-otp",
                     "/api/auth/admin/reset-password"
                 ).permitAll()
 
