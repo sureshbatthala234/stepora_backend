@@ -30,7 +30,7 @@ public class ProductController {
     public ResponseEntity<Page<ProductResponse>> getProducts(
             @RequestParam(required = false) Integer categoryId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "50") int size) {
         return ResponseEntity.ok(productService.getProducts(categoryId, page, size));
     }
 

@@ -23,4 +23,6 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     @Query("SELECT p FROM Product p LEFT JOIN FETCH p.images WHERE p.productId = :id")
     Optional<Product> findByIdWithImages(@Param("id") Integer id);
+
+    boolean existsByNameIgnoreCase(String name);
 }
