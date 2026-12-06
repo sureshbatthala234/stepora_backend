@@ -41,7 +41,7 @@ public class ChatService {
 
     @Transactional(readOnly = true)
     public ChatResponse chat(ChatRequest request) {
-        List<Product> activeProducts = productRepository.findByIsActiveTrue(PageRequest.of(0, 50)).getContent();
+        List<Product> activeProducts = productRepository.findByIsActiveTrue(PageRequest.of(0, 150)).getContent();
         String systemPrompt = buildSystemPrompt(activeProducts);
 
         List<Map<String, String>> messages = new ArrayList<>();

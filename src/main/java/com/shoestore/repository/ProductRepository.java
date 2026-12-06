@@ -25,4 +25,7 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     Optional<Product> findByIdWithImages(@Param("id") Integer id);
 
     boolean existsByNameIgnoreCase(String name);
+
+    @Query("SELECT LOWER(p.name) FROM Product p")
+    java.util.Set<String> findAllNamesLowerCase();
 }
